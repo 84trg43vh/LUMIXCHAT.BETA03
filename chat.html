@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumix Chat</title>
+    <link rel="stylesheet" href="chat.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+    <!-- Overlay Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <!-- Header -->
+        <div class="sidebar-header">
+            <div class="user-profile">
+                <div class="avatar-container">
+                    <img id="currentUserAvatar" src="default-avatar.png" alt="Avatar" class="avatar">
+                    <div class="online-status" id="currentUserStatus"></div>
+                </div>
+                <div class="user-info">
+                    <h3 id="currentUserName">Usuário</h3>
+                    <span class="user-status" id="currentUserStatusText">Online</span>
+                </div>
+            </div>
+            <div class="sidebar-actions">
+                <button class="icon-btn" id="newGroupBtn" title="Novo Grupo">
+                    <i class="fas fa-users"></i>
+                </button>
+                <button class="icon-btn" id="profileBtn" title="Meu Perfil">
+                    <i class="fas fa-user-edit"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Search -->
+        <div class="search-container">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchContacts" placeholder="Pesquisar conversas...">
+            </div>
+        </div>
+
+        <!-- Contacts List -->
+        <div class="contacts-list" id="contactsList">
+            <!-- Contacts loaded here -->
+        </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="main-content">
+        <!-- No Chat Selected -->
+        <div class="no-chat-selected" id="noChatSelected">
+            <div class="mobile-header">
+                <button class="icon-btn hamburger-btn" id="hamburgerBtn">
+                    <i class="fas fa-bars"></i>
+                    <span class="notification-badge" id="sidebarNotificationBadge"></span>
+                </button>
+                <h2>Lumix Chat</h2>
+            </div>
+            <div class="welcome-content">
+                <div class="lumix-logo">
+                    <img src="lumixlogo.png" alt="Lumix">
+                </div>
+                <h2>Bem-vindo ao Lumix Chat</h2>
+                <p>Selecione uma conversa para começar a enviar mensagens</p>
+            </div>
+        </div>
+
+        <!-- Chat Active -->
+        <div class="chat-active" id="chatActive">
+            <!-- Chat Header -->
+            <div class="chat-header">
+                <div class="chat-header-left">
+                    <button class="icon-btn back-btn" id="backBtn">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="chat-user-info">
+                        <div class="avatar-container small">
+                            <img id="chatUserAvatar" src="" alt="Avatar" class="avatar">
+                            <div class="online-status" id="chatUserStatus"></div>
+                        </div>
+                        <div class="chat-user-details">
+                            <h3 id="chatUserName">Usuário</h3>
+                            <span class="last-seen" id="chatUserLastSeen">Online</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-actions">
+                    <button class="icon-btn" id="deleteChatBtn" title="Excluir Conversa">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                    <button class="icon-btn" id="videoCallBtn" title="Video Chamada">
+                        <i class="fas fa-video"></i>
+                    </button>
+                    <button class="icon-btn" id="infoBtn" title="Informações">
+                        <i class="fas fa-info-circle"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Messages Area -->
+            <div class="messages-area">
+                <div class="messages-container" id="messagesContainer">
+                    <!-- Messages loaded here -->
+                </div>
+                
+                <!-- Typing Indicator -->
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <span id="typingText">digitando...</span>
+                </div>
+            </div>
+
+            <!-- Message Input -->
+            <div class="message-input-container">
+                <div class="input-actions">
+                    <button class="icon-btn" id="emojiBtn">
+                        <i class="far fa-smile"></i>
+                    </button>
+                    <button class="icon-btn" id="attachBtn">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
+                    <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                </div>
+                <div class="message-input-wrapper">
+                    <textarea id="messageText" placeholder="Digite sua mensagem..." rows="1"></textarea>
+                    <div class="emoji-picker" id="emojiPicker">
+                        <div class="emoji-categories">
+                            <button class="emoji-category active" data-category="smileys">😀</button>
+                            <button class="emoji-category" data-category="people">👋</button>
+                            <button class="emoji-category" data-category="nature">🐶</button>
+                            <button class="emoji-category" data-category="food">🍕</button>
+                            <button class="emoji-category" data-category="objects">💡</button>
+                            <button class="emoji-category" data-category="symbols">❤️</button>
+                        </div>
+                        <div class="emoji-grid" id="emojiGrid"></div>
+                    </div>
+                </div>
+                <button class="send-btn" id="sendBtn">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Perfil</h3>
+                <button class="close-btn" id="closeProfileModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="avatar-upload">
+                    <div class="avatar-preview">
+                        <img id="profileAvatarPreview" src="" alt="Preview">
+                    </div>
+                    <input type="file" id="avatarUpload" accept="image/*">
+                    <button class="upload-btn" id="uploadAvatarBtn">Alterar Foto</button>
+                </div>
+                <div class="form-group">
+                    <label for="userNameInput">Nome de Usuário</label>
+                    <input type="text" id="userNameInput" placeholder="Seu nome">
+                </div>
+                <div class="form-group">
+                    <label for="userStatusInput">Status</label>
+                    <input type="text" id="userStatusInput" placeholder="Seu status">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn secondary" id="cancelProfileEdit">Cancelar</button>
+                <button class="btn primary" id="saveProfile">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirmar Exclusão</h3>
+                <button class="close-btn" id="closeDeleteModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteModalText">Tem certeza que deseja excluir esta conversa?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn secondary" id="cancelDelete">Cancelar</button>
+                <button class="btn danger" id="confirmDelete">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Context Menu -->
+    <div class="context-menu" id="contextMenu">
+        <button class="context-item" id="deleteMessageBtn">
+            <i class="fas fa-trash"></i>
+            Excluir Mensagem
+        </button>
+        <button class="context-item" id="copyMessageBtn">
+            <i class="fas fa-copy"></i>
+            Copiar Texto
+        </button>
+    </div>
+
+    <!-- Notification Sound -->
+    <audio id="notificationSound" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="chat.js"></script>
+</body>
+</html>
